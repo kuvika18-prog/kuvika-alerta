@@ -56,8 +56,12 @@ class BankNotificationListener : NotificationListenerService() {
                 .header("Content-Type", "application/json")
                 .post(payload.toString().toRequestBody(jsonType))
                 .build()
-            runCatching { http.newCall(request).execute().use { it.code } }
-            // payload/token references leave scope after completion; no local financial history is written.
+            runCatching {
+                http.newCall(request).execute().use { response ->
+                    if (response.isSuccessful) AlertStats.increment(applicationContext)
+                }
+            }
+            // Only an aggregate counter is retained; no financial fields or raw notification text are stored.
         }
     }
 }
