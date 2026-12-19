@@ -3,6 +3,7 @@ package ao.kuvika.alerta
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -22,14 +23,19 @@ private val Emerald = Color(0xFF10B981)
 private val Canvas = Color(0xFFF8FAFC)
 
 class MainActivity : ComponentActivity() {
+    private var resumeTick by mutableIntStateOf(0)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { KuvikaAlertScreen() }
+        setContent { KuvikaAlertScreen(resumeTick) }
+    }
+    override fun onResume() {
+        super.onResume()
+        resumeTick++
     }
 }
 
 @Composable
-private fun KuvikaAlertScreen() {
+private fun KuvikaAlertScreen(resumeTick: Int) {
     val context = LocalContext.current
     val secure = remember { SecureSession(context) }
     val scope = rememberCoroutineScope()
@@ -38,6 +44,11 @@ private fun KuvikaAlertScreen() {
     var loggedIn by remember { mutableStateOf(secure.accessToken() != null) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    val listenerEnabled = remember(resumeTick) {
+        val enabled = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
+        enabled.contains(context.packageName)
+    }
+    val dailyCount = remember(resumeTick) { AlertStats.today(context) }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = Navy, secondary = Emerald, background = Canvas)) {
         Surface(Modifier.fillMaxSize(), color = Canvas) {
@@ -66,9 +77,14 @@ private fun KuvikaAlertScreen() {
                 } else {
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Escuta pronta para activar", fontWeight = FontWeight.SemiBold, color = Navy)
-                            Spacer(Modifier.height(8.dp))
-                            Text("A escuta só começa depois de conceder acesso às notificações.", color = Color.DarkGray)
+                            Text(
+                                if (listenerEnabled) "Escuta Ativa • Protegido" else "Escuta ainda não activada",
+                                fontWeight = FontWeight.Bold,
+                                color = if (listenerEnabled) Emerald else Navy
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Text("Alertas bancários recebidos hoje", color = Color.DarkGray)
+                            Text(dailyCount.toString(), style = MaterialTheme.typography.headlineLarge, color = Navy, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(18.dp))
                             Button(
                                 onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
