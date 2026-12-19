@@ -22,6 +22,8 @@ jobs:
           java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
       - name: Configure signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -39,12 +41,7 @@ jobs:
           KUVIKA_BANK_WEBHOOK_URL: ${{ vars.KUVIKA_BANK_WEBHOOK_URL }}
           KUVIKA_ALLOWED_BANK_PACKAGES: ${{ vars.KUVIKA_ALLOWED_BANK_PACKAGES }}
         run: |
-          chmod +x ./gradlew 2>/dev/null || true
-          gradle --no-daemon :app:assembleRelease \
-            -Pandroid.injected.signing.store.file="$ANDROID_KEYSTORE_PATH" \
-            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+          gradle --no-daemon :app:assembleRelease
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk kuvika-alerta.apk
       - name: Upload APK artifact
