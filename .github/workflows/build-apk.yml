@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,14 +27,14 @@ jobs:
         with:
           gradle-version: "8.10.2"
       - name: Configure signing key
-        if: secrets.ANDROID_KEYSTORE_BASE64 != ''
+        if: env.HAS_SIGNING_KEY == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kuvika-release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/kuvika-release.jks" >> "$GITHUB_ENV"
       - name: Build signed release APK
-        if: secrets.ANDROID_KEYSTORE_BASE64 != ''
+        if: env.HAS_SIGNING_KEY == 'true'
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -44,7 +46,7 @@ jobs:
         run: |
           gradle --no-daemon :app:assembleRelease
       - name: Build unsigned debug APK for CI validation
-        if: secrets.ANDROID_KEYSTORE_BASE64 == ''
+        if: env.HAS_SIGNING_KEY != 'true'
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
@@ -52,15 +54,15 @@ jobs:
           KUVIKA_ALLOWED_BANK_PACKAGES: ${{ vars.KUVIKA_ALLOWED_BANK_PACKAGES }}
         run: gradle --no-daemon :app:assembleDebug
       - name: Stage signed release APK
-        if: secrets.ANDROID_KEYSTORE_BASE64 != ''
+        if: env.HAS_SIGNING_KEY == 'true'
         run: cp app/build/outputs/apk/release/app-release.apk kuvika-alerta.apk
       - name: Stage debug APK
-        if: secrets.ANDROID_KEYSTORE_BASE64 == ''
+        if: env.HAS_SIGNING_KEY != 'true'
         run: cp app/build/outputs/apk/debug/app-debug.apk kuvika-alerta-debug.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && 'kuvika-alerta-release-apk' || 'kuvika-alerta-debug-apk' }}
+          name: kuvika-alerta-apk-build
           path: kuvika-alerta*.apk
           retention-days: 30
       - name: Publish GitHub Release
