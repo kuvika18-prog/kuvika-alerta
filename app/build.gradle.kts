@@ -22,7 +22,7 @@ android {
         buildConfigField("String", "SUPABASE_URL", "${supabaseUrl.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "SUPABASE_ANON_KEY", "${supabaseAnonKey.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "BANK_WEBHOOK_URL", "${webhookUrl.get().toString().quoteForBuildConfig()}")
-        buildConfigField("String", "ALLOWED_BANK_PACKAGES", "${bankPackages.get().toString().quoteForBuildConfig()}")
+        buildConfigField("String", "ALLOWED_BANK_PACKAGES", "${bankPackages.quoteForBuildConfig()}")
     }
 
     signingConfigs {
