@@ -94,21 +94,30 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                                 color = if (listenerEnabled) Emerald else Navy
                             )
                             Spacer(Modifier.height(10.dp))
+                            Text(
+                                if (listenerEnabled) {
+                                    "A leitura está autorizada. O MULTICAIXA Express não aparece nesta lista porque é a app de origem."
+                                } else {
+                                    "O MULTICAIXA Express não precisa aparecer na lista. Active o item Kuvika Alerta."
+                                },
+                                color = Color.DarkGray,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(Modifier.height(10.dp))
                             Text("Alertas bancários recebidos hoje", color = Color.DarkGray)
                             Text(dailyCount.toString(), style = MaterialTheme.typography.headlineLarge, color = Navy, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(18.dp))
                             Button(
                                 onClick = {
-                                    if (Build.VERSION.SDK_INT >= 33) showPermissionHelp = true
-                                    else context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                    showPermissionHelp = true
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = Emerald)
-                            ) { Text(if (listenerEnabled) "Gerir acesso às notificações" else "Configurar acesso às notificações", color = Navy) }
+                            ) { Text(if (listenerEnabled) "Verificar acesso de leitura" else "Ativar leitura de notificações", color = Navy) }
                             if (!listenerEnabled) {
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    "Se o Android indicar «definição restrita», abra as informações do Kuvika Alerta e permita a definição restrita antes de voltar a esta página.",
+                                    "Na lista seguinte, ative somente «Kuvika Alerta». Não procure nem ative Meta IR, Google, Android ou outras apps.",
                                     color = Color(0xFF92400E), style = MaterialTheme.typography.bodySmall
                                 )
                             }
@@ -126,13 +135,14 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                 if (showPermissionHelp) {
                     AlertDialog(
                         onDismissRequest = { showPermissionHelp = false },
-                        title = { Text("Autorizar acesso no Android") },
+                        title = { Text("Ativar a leitura correta") },
                         text = {
                             Text(
-                                "O Kuvika Alerta só processa notificações do MULTICAIXA Express. " +
-                                "Em Android 13 ou superior, instalações feitas fora de uma loja reconhecida podem ter esta permissão bloqueada. " +
-                                "Nas informações da aplicação, abra o menu ⋮ e escolha «Permitir definições restritas» (se essa opção aparecer). " +
-                                "Depois volte e active Kuvika Alerta em Acesso às notificações. O Kuvika não consegue nem deve contornar esta protecção."
+                                "Existem duas autorizações diferentes:\n\n" +
+                                "1. Notificações: permite que o Kuvika mostre alertas.\n" +
+                                "2. Acesso às notificações: permite que o Kuvika leia, somente no dispositivo, as notificações autorizadas.\n\n" +
+                                "Ao abrir a segunda tela, o MULTICAIXA Express não aparecerá. Isso é normal: ele é a app de origem. Ative apenas «Kuvika Alerta» e volte a esta tela. O estado deverá mudar para «Escuta Ativa».\n\n" +
+                                "Se aparecer «definição restrita», abra as informações da app, use o menu ⋮, permita a definição restrita e depois repita o acesso."
                             )
                         },
                         confirmButton = {
@@ -145,7 +155,7 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                             TextButton(onClick = {
                                 showPermissionHelp = false
                                 context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                            }) { Text("Abrir acesso às notificações") }
+                            }) { Text("Abrir acesso de leitura") }
                         }
                     )
                 }

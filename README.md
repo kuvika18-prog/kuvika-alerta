@@ -3,6 +3,7 @@
 Aplicativo Android nativo para captura autorizada de alertas de recebimentos do Multicaixa Express e envio seguro para o backend Kuvika.
 
 - Package: `ao.kuvika.alerta`
+- Versão: `2.0.0` (`versionCode 3`)
 - Branch desta implementação: `feat/kuvika-alerta-android`
 - Kotlin + Jetpack Compose + Material 3
 - Supabase Auth por e-mail/palavra-passe
@@ -33,6 +34,10 @@ Implementado:
 - sincronização HTTPS com WorkManager e retry;
 - permissões Android de rede e notificações;
 - Gradle Wrapper e workflow de CI para APK.
+
+### Mudança da versão 2
+
+As instruções de ativação foram separadas em duas autorizações: notificações que o Kuvika pode mostrar e acesso especial de leitura que o Android concede ao `NotificationListenerService`. Na tela **Acesso às notificações**, deve ser ativado somente **Kuvika Alerta — leitura autorizada de notificações**. O MULTICAIXA Express não aparece nessa tela porque é a aplicação de origem das notificações, não um leitor de notificações.
 
 Ainda depende de configuração externa e não deve ser chamado de operacional até ser verificado no ambiente Kuvika:
 
@@ -77,8 +82,9 @@ O APK de debug ficará em `app/build/outputs/apk/debug/app-debug.apk`. O workflo
 1. Baixe o artefacto `app-debug.apk` do GitHub Actions ou o APK release assinado.
 2. Transfira-o para o telefone Android e instale-o; o Android pode pedir autorização para instalar de fonte desconhecida.
 3. Abra o Kuvika Alerta e autentique-se com a conta existente da Kuvika.
-4. Em **Acesso às notificações**, active o Kuvika Alerta manualmente.
+4. Em **Acesso às notificações**, active somente o item **Kuvika Alerta**; não active Meta IR, Google, Android ou outras aplicações.
 5. Se o Android mostrar “definições restritas”, abra as informações da aplicação, use o menu de três pontos e permita a definição restrita, se essa opção existir.
-6. Mantenha as notificações autorizadas. As regras de bateria do fabricante podem atrasar sincronizações; o aplicativo não força a remoção dessas optimizações.
+6. Volte ao Kuvika Alerta. O estado deve mudar para **Escuta Ativa**. Se continuar inativo, abra novamente o botão de diagnóstico e confirme que o interruptor do Kuvika Alerta está ligado.
+7. Mantenha as notificações autorizadas. As regras de bateria do fabricante podem atrasar sincronizações; o aplicativo não força a remoção dessas optimizações.
 
 A versão deste branch não altera a branch `main`.
