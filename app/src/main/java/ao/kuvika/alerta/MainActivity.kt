@@ -3,6 +3,8 @@ package ao.kuvika.alerta
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.net.Uri
+import android.os.Build
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -44,9 +46,13 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
     var loggedIn by remember { mutableStateOf(secure.accessToken() != null) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var showPermissionHelp by remember { mutableStateOf(false) }
     val listenerEnabled = remember(resumeTick) {
         val enabled = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
-        enabled.contains(context.packageName)
+        enabled.split(":").any { raw ->
+            runCatching { ComponentName.unflattenFromString(raw) }
+                .getOrNull()?.let { it.packageName == context.packageName && it.className == BankNotificationListener::class.java.name } == true
+        }
     }
     val dailyCount = remember(resumeTick) { AlertStats.today(context) }
 
@@ -87,10 +93,20 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                             Text(dailyCount.toString(), style = MaterialTheme.typography.headlineLarge, color = Navy, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(18.dp))
                             Button(
-                                onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                                onClick = {
+                                    if (Build.VERSION.SDK_INT >= 33) showPermissionHelp = true
+                                    else context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = Emerald)
-                            ) { Text("Ativar Escuta do Multicaixa Express", color = Navy) }
+                            ) { Text(if (listenerEnabled) "Gerir acesso às notificações" else "Configurar acesso às notificações", color = Navy) }
+                            if (!listenerEnabled) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    "Se o Android indicar «definição restrita», abra as informações do Kuvika Alerta e permita a definição restrita antes de voltar a esta página.",
+                                    color = Color(0xFF92400E), style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                         }
                     }
                     Spacer(Modifier.height(14.dp))
@@ -101,6 +117,32 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                 if (message.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
                     Text(message, color = Color(0xFFB91C1C))
+                }
+                if (showPermissionHelp) {
+                    AlertDialog(
+                        onDismissRequest = { showPermissionHelp = false },
+                        title = { Text("Autorizar acesso no Android") },
+                        text = {
+                            Text(
+                                "O Kuvika Alerta só processa notificações do MULTICAIXA Express. " +
+                                "Em Android 13 ou superior, instalações feitas fora de uma loja reconhecida podem ter esta permissão bloqueada. " +
+                                "Nas informações da aplicação, abra o menu ⋮ e escolha «Permitir definições restritas» (se essa opção aparecer). " +
+                                "Depois volte e active Kuvika Alerta em Acesso às notificações. O Kuvika não consegue nem deve contornar esta protecção."
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showPermissionHelp = false
+                                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
+                            }) { Text("Abrir informações da app") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = {
+                                showPermissionHelp = false
+                                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            }) { Text("Abrir acesso às notificações") }
+                        }
+                    )
                 }
                 Spacer(Modifier.height(18.dp))
                 Text("Os alertas são enviados por HTTPS. O Kuvika Alerta não confirma liquidação bancária.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
