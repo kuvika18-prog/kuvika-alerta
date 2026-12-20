@@ -4,9 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse(providers.environmentVariable("SUPABASE_URL")).orElse("")
-val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse(providers.environmentVariable("SUPABASE_ANON_KEY")).orElse("")
-val webhookUrl = providers.gradleProperty("KUVIKA_BANK_WEBHOOK_URL").orElse(providers.environmentVariable("KUVIKA_BANK_WEBHOOK_URL")).orElse("")
+val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse(providers.environmentVariable("SUPABASE_URL")).orElse("https://zthrmxltbntzxtsfkfwj.supabase.co")
+val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse(providers.environmentVariable("SUPABASE_ANON_KEY")).orElse("sb_publishable_WLvX38g06hlmMH0x9AXtOw_KoWL1geQ")
+val webhookUrl = providers.gradleProperty("KUVIKA_BANK_WEBHOOK_URL").orElse(providers.environmentVariable("KUVIKA_BANK_WEBHOOK_URL")).orElse("https://kuvika-baiyler-whapp-production.up.railway.app/api/webhooks/bank-alert")
 val bankPackages = providers.gradleProperty("KUVIKA_ALLOWED_BANK_PACKAGES").orElse(providers.environmentVariable("KUVIKA_ALLOWED_BANK_PACKAGES")).orElse("ao.emis.mcxexpress")
 
 android {
