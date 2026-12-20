@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      KUVIKA_BANK_WEBHOOK_URL: ${{ vars.KUVIKA_BANK_WEBHOOK_URL }}
+      KUVIKA_ALLOWED_BANK_PACKAGES: ${{ vars.KUVIKA_ALLOWED_BANK_PACKAGES }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,10 +26,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.10.2"
       - name: Configure signing key
         if: env.HAS_SIGNING_KEY == 'true'
         env:
@@ -40,15 +40,10 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          gradle --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon :app:assembleRelease
       - name: Build unsigned debug APK for CI validation
         if: env.HAS_SIGNING_KEY != 'true'
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-          KUVIKA_BANK_WEBHOOK_URL: ${{ vars.KUVIKA_BANK_WEBHOOK_URL }}
-          KUVIKA_ALLOWED_BANK_PACKAGES: ${{ vars.KUVIKA_ALLOWED_BANK_PACKAGES }}
-        run: gradle --no-daemon :app:assembleDebug
+        run: ./gradlew --no-daemon :app:assembleDebug
       - name: Stage signed release APK
         if: env.HAS_SIGNING_KEY == 'true'
         run: cp app/build/outputs/apk/release/app-release.apk kuvika-alerta.apk

@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.net.Uri
 import android.os.Build
 import android.content.ComponentName
+import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -33,6 +34,9 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumeTick++
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+        ) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 7001)
     }
 }
 
@@ -72,7 +76,7 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                             busy = true; message = ""
                             scope.launch {
                                 runCatching { SupabaseAuth().signIn(email.trim(), password) }
-                                    .onSuccess { secure.save(it); loggedIn = true; password = "" }
+                                    .onSuccess { secure.save(it); loggedIn = true; password = ""; AlertSyncWorker.enqueue(context) }
                                     .onFailure { message = it.message ?: "Falha no login." }
                                 busy = false
                             }
@@ -81,6 +85,7 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                         modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Navy)
                     ) { Text(if (busy) "A entrar..." else "Entrar com a conta Kuvika") }
                 } else {
+                    LaunchedEffect(resumeTick) { AlertSyncWorker.enqueue(context) }
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(

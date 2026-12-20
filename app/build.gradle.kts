@@ -7,7 +7,9 @@ plugins {
 val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse(providers.environmentVariable("SUPABASE_URL")).orElse("https://zthrmxltbntzxtsfkfwj.supabase.co")
 val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse(providers.environmentVariable("SUPABASE_ANON_KEY")).orElse("sb_publishable_WLvX38g06hlmMH0x9AXtOw_KoWL1geQ")
 val webhookUrl = providers.gradleProperty("KUVIKA_BANK_WEBHOOK_URL").orElse(providers.environmentVariable("KUVIKA_BANK_WEBHOOK_URL")).orElse("https://kuvika-baiyler-whapp-production.up.railway.app/api/webhooks/bank-alert")
-val bankPackages = "com.sibsint.mcxwallet"
+val bankPackages = providers.gradleProperty("KUVIKA_ALLOWED_BANK_PACKAGES")
+    .orElse(providers.environmentVariable("KUVIKA_ALLOWED_BANK_PACKAGES"))
+    .orElse("com.sibsint.mcxwallet")
 
 android {
     namespace = "ao.kuvika.alerta"
@@ -22,7 +24,7 @@ android {
         buildConfigField("String", "SUPABASE_URL", "${supabaseUrl.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "SUPABASE_ANON_KEY", "${supabaseAnonKey.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "BANK_WEBHOOK_URL", "${webhookUrl.get().toString().quoteForBuildConfig()}")
-        buildConfigField("String", "ALLOWED_BANK_PACKAGES", "${bankPackages.quoteForBuildConfig()}")
+        buildConfigField("String", "ALLOWED_BANK_PACKAGES", "${bankPackages.get().quoteForBuildConfig()}")
     }
 
     signingConfigs {
@@ -63,5 +65,6 @@ dependencies {
     implementation("com.google.errorprone:error_prone_annotations:2.54.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

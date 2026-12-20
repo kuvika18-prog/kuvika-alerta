@@ -1,37 +1,84 @@
 # Kuvika Alerta
 
-Aplicativo Android oficial para alertas de recebimentos Multicaixa Express.
+Aplicativo Android nativo para captura autorizada de alertas de recebimentos do Multicaixa Express e envio seguro para o backend Kuvika.
 
 - Package: `ao.kuvika.alerta`
-- Kotlin + Jetpack Compose
-- Supabase Auth (email/password)
-- Token guardado com AndroidX Security Crypto
-- NotificationListenerService com allowlist estrita
-- HTTPS para o backend Kuvika
+- Branch desta implementação: `feat/kuvika-alerta-android`
+- Kotlin + Jetpack Compose + Material 3
+- Supabase Auth por e-mail/palavra-passe
+- Sessão protegida com Android Keystore/EncryptedSharedPreferences
+- NotificationListenerService com allowlist configurável
+- Fila local persistente com WorkManager, conectividade obrigatória, retry e backoff
+- Identificador de notificação enviado apenas como SHA-256
+- HTTPS obrigatório; nenhum texto integral da notificação é persistido ou transmitido
 
-## Segurança e limites actuais
+## Segurança
 
-1. O listener processa apenas notificações cujo pacote esteja na allowlist compilada. Por omissão, apenas `com.sibsint.mcxwallet` está activo; não foram inventados package IDs de apps bancárias. Antes de activar outros bancos, confirmar os IDs oficiais.
-2. Não existe permissão de leitura de SMS. Notificações da app genérica de mensagens são ignoradas, para não recolher mensagens pessoais nem códigos 2FA.
-3. O conteúdo bruto da notificação não é persistido. Apenas os campos estruturados mínimos são enviados por HTTPS e descartados da memória após o envio.
-4. O backend deve validar o JWT Supabase, associar o dispositivo à empresa autenticada, aplicar idempotência e nunca confiar no timestamp do dispositivo como prova de crédito bancário.
-5. O alerta não é prova de liquidação. A conciliação do extrato continua independente.
+O aplicativo mostra e cumpre o princípio: **Modo Somente Leitura — nunca solicitamos PINs ou senhas bancárias.**
 
-## Configuração
+A aplicação não lê SMS, contactos ou acessibilidade, não automatiza apps bancárias, não faz transferências e não guarda credenciais bancárias. O alerta recebido não é prova de liquidação; a conciliação continua independente no backend.
 
-Definir no GitHub Actions:
-- Repository variable `SUPABASE_URL`
-- Repository variable `SUPABASE_ANON_KEY`
-- Repository variable `KUVIKA_BANK_WEBHOOK_URL` (URL HTTPS completa do endpoint `/api/webhooks/bank-alert`)
-- Repository variable `KUVIKA_ALLOWED_BANK_PACKAGES` (lista separada por vírgulas; apenas IDs oficiais verificados)
-- Secrets de assinatura: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`
+A allowlist padrão contém apenas o package oficialmente verificado para o Multicaixa Express: `com.sibsint.mcxwallet`. Outros bancos permanecem desactivados até confirmação independente do package oficial.
 
-Nunca colocar chaves privadas ou service-role keys no código Android. A anon key é pública e as políticas RLS/API devem proteger os dados.
+## Estado desta versão
+
+Implementado:
+
+- login real no endpoint Supabase Auth configurado;
+- armazenamento protegido da sessão;
+- acesso especial ao NotificationListenerService;
+- filtragem local por package e palavras-chave de recebimento;
+- extracção mínima de valor/moeda textual, quando reconhecida;
+- fila persistente de eventos estruturados, deduplicada por hash;
+- sincronização HTTPS com WorkManager e retry;
+- permissões Android de rede e notificações;
+- Gradle Wrapper e workflow de CI para APK.
+
+Ainda depende de configuração externa e não deve ser chamado de operacional até ser verificado no ambiente Kuvika:
+
+- o endpoint `/api/webhooks/bank-alert` precisa validar JWT, dispositivo, empresa, modo e autorização no servidor;
+- pareamento seguro de dispositivo, decisões de comprovativos, Realtime, FCM, resumo diário e Edge Functions ainda não fazem parte deste branch;
+- `google-services.json` e credenciais server-side do Firebase não foram fornecidos;
+- a chave oficial de assinatura fica apenas nos GitHub Actions Secrets e não é acessível pelo código do aplicativo.
+
+## Configuração do CI
+
+Variáveis públicas:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `KUVIKA_BANK_WEBHOOK_URL`
+- `KUVIKA_ALLOWED_BANK_PACKAGES`
+
+Secrets de assinatura:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Nunca faça commit do keystore, `google-services.json`, service-role key ou passwords.
 
 ## Build
 
-O workflow `.github/workflows/build-apk.yml` compila em cada push. O APK assinado é anexado ao GitHub Actions como artefacto. Tags `v*` também publicam GitHub Release com `kuvika-alerta.apk`.
+Com JDK 17 instalado:
 
-## Android
+```bash
+./gradlew clean
+./gradlew test
+./gradlew lint
+./gradlew assembleDebug
+```
 
-O package ID oficial publicado pela EMIS SA no Google Play é `com.sibsint.mcxwallet`. O listener só aceita este package ID por omissão. Abrir Settings > Apps > Special app access > Notification access e activar Kuvika Alerta. Em Android 13+ uma instalação lateral pode exigir que o utilizador abra App info > menu ⋮ > Allow restricted settings; esta autorização é sempre manual e controlada pelo Android. O aplicativo nunca tenta contornar o bloqueio. O Android controla a ligação do NotificationListenerService; não é necessário declarar um foreground service adicional para este listener.
+O APK de debug ficará em `app/build/outputs/apk/debug/app-debug.apk`. O workflow `.github/workflows/build-apk.yml` produz um artefacto no GitHub Actions. Um APK release só deve ser publicado quando os quatro segredos de assinatura estiverem configurados.
+
+## Instalação no telefone
+
+1. Baixe o artefacto `app-debug.apk` do GitHub Actions ou o APK release assinado.
+2. Transfira-o para o telefone Android e instale-o; o Android pode pedir autorização para instalar de fonte desconhecida.
+3. Abra o Kuvika Alerta e autentique-se com a conta existente da Kuvika.
+4. Em **Acesso às notificações**, active o Kuvika Alerta manualmente.
+5. Se o Android mostrar “definições restritas”, abra as informações da aplicação, use o menu de três pontos e permita a definição restrita, se essa opção existir.
+6. Mantenha as notificações autorizadas. As regras de bateria do fabricante podem atrasar sincronizações; o aplicativo não força a remoção dessas optimizações.
+
+A versão deste branch não altera a branch `main`.
