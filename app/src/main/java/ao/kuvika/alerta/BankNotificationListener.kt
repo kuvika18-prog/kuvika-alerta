@@ -30,7 +30,7 @@ class BankNotificationListener : NotificationListenerService() {
         val title = extras.getCharSequence("android.title")?.toString().orEmpty()
         val text = extras.getCharSequence("android.text")?.toString().orEmpty()
         val combined = "$title $text"
-        val keyword = listOf("recebeu", "transferência", "transferencia", "crédito", "credito")
+        val keyword = listOf("recebeu", "recebimento", "transferência", "transferencia", "crédito", "credito", "pagamento recebido", "transferência recebida", "transferencia recebida")
             .firstOrNull { combined.contains(it, ignoreCase = true) } ?: return
 
         // Extract only a plausible amount; never forward/store the raw notification text.
