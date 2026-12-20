@@ -11,7 +11,7 @@ Aplicativo Android oficial para alertas de recebimentos Multicaixa Express.
 
 ## Segurança e limites actuais
 
-1. O listener processa apenas notificações cujo pacote esteja na allowlist compilada. Por omissão, apenas `ao.emis.mcxexpress` está activo; não foram inventados package IDs de apps bancárias. Antes de activar outros bancos, confirmar os IDs oficiais.
+1. O listener processa apenas notificações cujo pacote esteja na allowlist compilada. Por omissão, apenas `com.sibsint.mcxwallet` está activo; não foram inventados package IDs de apps bancárias. Antes de activar outros bancos, confirmar os IDs oficiais.
 2. Não existe permissão de leitura de SMS. Notificações da app genérica de mensagens são ignoradas, para não recolher mensagens pessoais nem códigos 2FA.
 3. O conteúdo bruto da notificação não é persistido. Apenas os campos estruturados mínimos são enviados por HTTPS e descartados da memória após o envio.
 4. O backend deve validar o JWT Supabase, associar o dispositivo à empresa autenticada, aplicar idempotência e nunca confiar no timestamp do dispositivo como prova de crédito bancário.
@@ -34,4 +34,4 @@ O workflow `.github/workflows/build-apk.yml` compila em cada push. O APK assinad
 
 ## Android
 
-Abrir Settings > Apps > Special app access > Notification access e activar Kuvika Alerta. O Android controla a ligação do NotificationListenerService; não é necessário nem apropriado declarar um foreground service adicional para este listener.
+O package ID oficial publicado pela EMIS SA no Google Play é `com.sibsint.mcxwallet`. O listener só aceita este package ID por omissão. Abrir Settings > Apps > Special app access > Notification access e activar Kuvika Alerta. Em Android 13+ uma instalação lateral pode exigir que o utilizador abra App info > menu ⋮ > Allow restricted settings; esta autorização é sempre manual e controlada pelo Android. O aplicativo nunca tenta contornar o bloqueio. O Android controla a ligação do NotificationListenerService; não é necessário declarar um foreground service adicional para este listener.
