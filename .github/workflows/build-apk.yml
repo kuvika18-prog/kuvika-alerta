@@ -39,10 +39,6 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-          KUVIKA_BANK_WEBHOOK_URL: ${{ vars.KUVIKA_BANK_WEBHOOK_URL }}
-          KUVIKA_ALLOWED_BANK_PACKAGES: ${{ vars.KUVIKA_ALLOWED_BANK_PACKAGES }}
         run: |
           gradle --no-daemon :app:assembleRelease
       - name: Build unsigned debug APK for CI validation
