@@ -18,6 +18,10 @@ jobs:
       SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       KUVIKA_BANK_WEBHOOK_URL: ${{ vars.KUVIKA_BANK_WEBHOOK_URL }}
       KUVIKA_ALLOWED_BANK_PACKAGES: ${{ vars.KUVIKA_ALLOWED_BANK_PACKAGES }}
+      FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+      FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

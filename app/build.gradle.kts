@@ -10,6 +10,14 @@ val webhookUrl = providers.gradleProperty("KUVIKA_BANK_WEBHOOK_URL").orElse(prov
 val bankPackages = providers.gradleProperty("KUVIKA_ALLOWED_BANK_PACKAGES")
     .orElse(providers.environmentVariable("KUVIKA_ALLOWED_BANK_PACKAGES"))
     .orElse("com.sibsint.mcxwallet")
+val firebaseAppId = providers.gradleProperty("FIREBASE_APP_ID")
+    .orElse(providers.environmentVariable("FIREBASE_APP_ID")).orElse("")
+val firebaseApiKey = providers.gradleProperty("FIREBASE_API_KEY")
+    .orElse(providers.environmentVariable("FIREBASE_API_KEY")).orElse("")
+val firebaseProjectId = providers.gradleProperty("FIREBASE_PROJECT_ID")
+    .orElse(providers.environmentVariable("FIREBASE_PROJECT_ID")).orElse("")
+val firebaseSenderId = providers.gradleProperty("FIREBASE_MESSAGING_SENDER_ID")
+    .orElse(providers.environmentVariable("FIREBASE_MESSAGING_SENDER_ID")).orElse("")
 
 android {
     namespace = "ao.kuvika.alerta"
@@ -19,12 +27,16 @@ android {
         applicationId = "ao.kuvika.alerta"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.0.0"
+        versionCode = 4
+        versionName = "3.0.0"
         buildConfigField("String", "SUPABASE_URL", "${supabaseUrl.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "SUPABASE_ANON_KEY", "${supabaseAnonKey.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "BANK_WEBHOOK_URL", "${webhookUrl.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "ALLOWED_BANK_PACKAGES", "${bankPackages.get().quoteForBuildConfig()}")
+        buildConfigField("String", "FIREBASE_APP_ID", "${firebaseAppId.get().quoteForBuildConfig()}")
+        buildConfigField("String", "FIREBASE_API_KEY", "${firebaseApiKey.get().quoteForBuildConfig()}")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "${firebaseProjectId.get().quoteForBuildConfig()}")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "${firebaseSenderId.get().quoteForBuildConfig()}")
     }
 
     signingConfigs {
@@ -66,5 +78,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("com.google.firebase:firebase-messaging:24.1.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

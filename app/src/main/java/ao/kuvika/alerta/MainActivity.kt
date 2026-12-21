@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     private var resumeTick by mutableIntStateOf(0)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        FirebaseBootstrap.initialize(this)
+        KuvikaNotificationChannels.ensure(this)
         setContent { KuvikaAlertScreen(resumeTick) }
     }
     override fun onResume() {
@@ -76,7 +78,13 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                             busy = true; message = ""
                             scope.launch {
                                 runCatching { SupabaseAuth().signIn(email.trim(), password) }
-                                    .onSuccess { secure.save(it); loggedIn = true; password = ""; AlertSyncWorker.enqueue(context) }
+                                    .onSuccess {
+                                        secure.save(it)
+                                        loggedIn = true
+                                        password = ""
+                                        AlertSyncWorker.enqueue(context)
+                                        FcmDeviceCoordinator.registerAfterLogin(context)
+                                    }
                                     .onFailure { message = it.message ?: "Falha no login." }
                                 busy = false
                             }
@@ -85,7 +93,10 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                         modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Navy)
                     ) { Text(if (busy) "A entrar..." else "Entrar com a conta Kuvika") }
                 } else {
-                    LaunchedEffect(resumeTick) { AlertSyncWorker.enqueue(context) }
+                    LaunchedEffect(resumeTick) {
+                        AlertSyncWorker.enqueue(context)
+                        FcmDeviceCoordinator.registerAfterLogin(context)
+                    }
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(

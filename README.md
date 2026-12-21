@@ -3,7 +3,7 @@
 Aplicativo Android nativo para captura autorizada de alertas de recebimentos do Multicaixa Express e envio seguro para o backend Kuvika.
 
 - Package: `ao.kuvika.alerta`
-- Versão: `2.0.0` (`versionCode 3`)
+- Versão: `3.0.0` (`versionCode 4`)
 - Branch desta implementação: `feat/kuvika-alerta-android`
 - Kotlin + Jetpack Compose + Material 3
 - Supabase Auth por e-mail/palavra-passe
@@ -33,17 +33,25 @@ Implementado:
 - fila persistente de eventos estruturados, deduplicada por hash;
 - sincronização HTTPS com WorkManager e retry;
 - permissões Android de rede e notificações;
+- Firebase Cloud Messaging com token renovável, registro autenticado do dispositivo e deduplicação;
+- canais `receipt-approved` e `receipt-rejected`, com sons locais `cash_register` e `alert`;
 - Gradle Wrapper e workflow de CI para APK.
 
 ### Mudança da versão 2
 
 As instruções de ativação foram separadas em duas autorizações: notificações que o Kuvika pode mostrar e acesso especial de leitura que o Android concede ao `NotificationListenerService`. Na tela **Acesso às notificações**, deve ser ativado somente **Kuvika Alerta — leitura autorizada de notificações**. O MULTICAIXA Express não aparece nessa tela porque é a aplicação de origem das notificações, não um leitor de notificações.
 
+### Mudança da versão 3
+
+O aplicativo agora inicializa FCM usando somente a configuração pública do cliente, solicita/usa o token renovável, registra o dispositivo autenticado em `kuvika_devices` e recebe eventos de aprovação/rejeição pela `KuvikaFirebaseMessagingService`. A Edge Function deve enviar payloads de dados com `notification_id`, `type`, `title`, `message` e opcionalmente `receipt_id`. O cliente não envia push e não contém credenciais Admin.
+
 Ainda depende de configuração externa e não deve ser chamado de operacional até ser verificado no ambiente Kuvika:
 
 - o endpoint `/api/webhooks/bank-alert` precisa validar JWT, dispositivo, empresa, modo e autorização no servidor;
-- pareamento seguro de dispositivo, decisões de comprovativos, Realtime, FCM, resumo diário e Edge Functions ainda não fazem parte deste branch;
-- `google-services.json` e credenciais server-side do Firebase não foram fornecidos;
+- a migração `supabase/migrations/20261221_fcm_device_registration.sql` precisa ser revisada e aplicada no Supabase antes do registro dos campos FCM;
+- as variáveis públicas Firebase abaixo precisam ser preenchidas; `google-services.json` não foi disponibilizado neste ambiente;
+- a Edge Function `dispatch-device-notification` precisa enviar payloads compatíveis e ser testada com empresas diferentes;
+- testes reais em primeiro plano, segundo plano, app encerrada, som, vibração, aprovação e rejeição ainda não foram executados neste ambiente;
 - a chave oficial de assinatura fica apenas nos GitHub Actions Secrets e não é acessível pelo código do aplicativo.
 
 ## Configuração do CI
@@ -54,6 +62,10 @@ Variáveis públicas:
 - `SUPABASE_ANON_KEY`
 - `KUVIKA_BANK_WEBHOOK_URL`
 - `KUVIKA_ALLOWED_BANK_PACKAGES`
+- `FIREBASE_APP_ID`
+- `FIREBASE_API_KEY`
+- `FIREBASE_PROJECT_ID`
+- `FIREBASE_MESSAGING_SENDER_ID`
 
 Secrets de assinatura:
 
