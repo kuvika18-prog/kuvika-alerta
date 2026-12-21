@@ -29,14 +29,6 @@ android {
         targetSdk = 35
         versionCode = 5
         versionName = "3.0.1"
-        buildConfigField("String", "SUPABASE_URL", "${supabaseUrl.get().toString().quoteForBuildConfig()}")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "${supabaseAnonKey.get().toString().quoteForBuildConfig()}")
-        buildConfigField("String", "BANK_WEBHOOK_URL", "${webhookUrl.get().toString().quoteForBuildConfig()}")
-        buildConfigField("String", "ALLOWED_BANK_PACKAGES", "${bankPackages.get().quoteForBuildConfig()}")
-        buildConfigField("String", "FIREBASE_APP_ID", "${firebaseAppId.get().quoteForBuildConfig()}")
-        buildConfigField("String", "FIREBASE_API_KEY", "${firebaseApiKey.get().quoteForBuildConfig()}")
-        buildConfigField("String", "FIREBASE_PROJECT_ID", "${firebaseProjectId.get().quoteForBuildConfig()}")
-        buildConfigField("String", "FIREBASE_SENDER_ID", "${firebaseSenderId.get().quoteForBuildConfig()}")
     }
 
     signingConfigs {
@@ -58,12 +50,43 @@ android {
         }
     }
 
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures { compose = true; buildConfig = false }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
 
-fun String.quoteForBuildConfig(): String = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+fun String.quoteForKotlin(): String = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+val generatedConfigDir = layout.buildDirectory.dir("generated/source/config/main")
+val generateAppConfig = tasks.register("generateAppConfig") {
+    outputs.dir(generatedConfigDir)
+    doLast {
+        val output = generatedConfigDir.get().file("ao/kuvika/alerta/BuildConfig.kt").asFile
+        output.parentFile.mkdirs()
+        output.writeText(
+            """
+            package ao.kuvika.alerta
+
+            object BuildConfig {
+                const val APPLICATION_ID = ${android.defaultConfig.applicationId!!.quoteForKotlin()}
+                const val VERSION_NAME = ${android.defaultConfig.versionName!!.quoteForKotlin()}
+                const val VERSION_CODE = ${android.defaultConfig.versionCode}
+                const val SUPABASE_URL = ${supabaseUrl.get().quoteForKotlin()}
+                const val SUPABASE_ANON_KEY = ${supabaseAnonKey.get().quoteForKotlin()}
+                const val BANK_WEBHOOK_URL = ${webhookUrl.get().quoteForKotlin()}
+                const val ALLOWED_BANK_PACKAGES = ${bankPackages.get().quoteForKotlin()}
+                const val FIREBASE_APP_ID = ${firebaseAppId.get().quoteForKotlin()}
+                const val FIREBASE_API_KEY = ${firebaseApiKey.get().quoteForKotlin()}
+                const val FIREBASE_PROJECT_ID = ${firebaseProjectId.get().quoteForKotlin()}
+                const val FIREBASE_SENDER_ID = ${firebaseSenderId.get().quoteForKotlin()}
+            }
+            """.trimIndent()
+        )
+    }
+}
+
+android.sourceSets.getByName("main").java.srcDir(generatedConfigDir)
+tasks.named("preBuild").configure { dependsOn(generateAppConfig) }
 
 tasks.register("verifyFirebaseConfig") {
     doLast {
