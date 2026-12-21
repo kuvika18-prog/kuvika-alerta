@@ -3,7 +3,7 @@
 Aplicativo Android nativo para captura autorizada de alertas de recebimentos do Multicaixa Express e envio seguro para o backend Kuvika.
 
 - Package: `ao.kuvika.alerta`
-- Versão: `3.0.0` (`versionCode 4`)
+- Versão: `3.0.1` (`versionCode 5`)
 - Branch desta implementação: `feat/kuvika-alerta-android`
 - Kotlin + Jetpack Compose + Material 3
 - Supabase Auth por e-mail/palavra-passe
@@ -87,7 +87,9 @@ Com JDK 17 instalado:
 ./gradlew assembleDebug
 ```
 
-O APK de debug ficará em `app/build/outputs/apk/debug/app-debug.apk`. O workflow `.github/workflows/build-apk.yml` produz um artefacto no GitHub Actions. Um APK release só deve ser publicado quando os quatro segredos de assinatura estiverem configurados.
+O APK de debug ficará em `app/build/outputs/apk/debug/app-debug.apk`. O workflow `.github/workflows/build-apk.yml` valida os quatro valores públicos Firebase, o package `ao.kuvika.alerta`, executa `verifyFirebaseConfig`, compila o APK/AAB Release e verifica a assinatura com `apksigner`. Um APK release só deve ser publicado quando os quatro segredos de assinatura estiverem configurados.
+
+A assinatura usada no Release continua a ser carregada dos mesmos GitHub Actions Secrets existentes; nenhuma keystore nova é criada.
 
 ## Instalação no telefone
 

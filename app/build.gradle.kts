@@ -27,8 +27,8 @@ android {
         applicationId = "ao.kuvika.alerta"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "3.0.0"
+        versionCode = 5
+        versionName = "3.0.1"
         buildConfigField("String", "SUPABASE_URL", "${supabaseUrl.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "SUPABASE_ANON_KEY", "${supabaseAnonKey.get().toString().quoteForBuildConfig()}")
         buildConfigField("String", "BANK_WEBHOOK_URL", "${webhookUrl.get().toString().quoteForBuildConfig()}")
@@ -64,6 +64,25 @@ android {
 }
 
 fun String.quoteForBuildConfig(): String = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+tasks.register("verifyFirebaseConfig") {
+    doLast {
+        check(firebaseAppId.get() == "1:165475401219:android:a0169f1e61ee1315efd836") {
+            "FIREBASE_APP_ID não corresponde à aplicação Android Kuvika Alerta"
+        }
+        check(firebaseProjectId.get() == "kuvika-alerta") {
+            "FIREBASE_PROJECT_ID não corresponde ao projeto esperado"
+        }
+        check(firebaseSenderId.get() == "165475401219") {
+            "FIREBASE_MESSAGING_SENDER_ID não corresponde ao projeto esperado"
+        }
+        check(firebaseApiKey.get().isNotBlank()) { "FIREBASE_API_KEY não foi configurada" }
+        check(android.defaultConfig.applicationId == "ao.kuvika.alerta") {
+            "applicationId não corresponde ao package Firebase"
+        }
+        println("Firebase público validado para ao.kuvika.alerta / kuvika-alerta")
+    }
+}
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.02.00"))
