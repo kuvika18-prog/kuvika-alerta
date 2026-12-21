@@ -4,9 +4,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse(providers.environmentVariable("SUPABASE_URL")).orElse("https://zthrmxltbntzxtsfkfwj.supabase.co")
-val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse(providers.environmentVariable("SUPABASE_ANON_KEY")).orElse("sb_publishable_WLvX38g06hlmMH0x9AXtOw_KoWL1geQ")
-val webhookUrl = providers.gradleProperty("KUVIKA_BANK_WEBHOOK_URL").orElse(providers.environmentVariable("KUVIKA_BANK_WEBHOOK_URL")).orElse("https://kuvika-baiyler-whapp-production.up.railway.app/api/webhooks/bank-alert")
+val supabaseUrl = providers.gradleProperty("SUPABASE_URL")
+    .orElse(providers.environmentVariable("SUPABASE_URL")).orElse("").map(String::trim)
+val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY")
+    .orElse(providers.environmentVariable("SUPABASE_ANON_KEY")).orElse("").map(String::trim)
+val webhookUrl = providers.gradleProperty("KUVIKA_BANK_WEBHOOK_URL")
+    .orElse(providers.environmentVariable("KUVIKA_BANK_WEBHOOK_URL"))
+    .orElse("https://kuvika-baiyler-whapp-production.up.railway.app/api/webhooks/bank-alert")
 val bankPackages = providers.gradleProperty("KUVIKA_ALLOWED_BANK_PACKAGES")
     .orElse(providers.environmentVariable("KUVIKA_ALLOWED_BANK_PACKAGES"))
     .orElse("com.sibsint.mcxwallet")
@@ -34,8 +38,8 @@ android {
         applicationId = "ao.kuvika.alerta"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "3.0.1"
+        versionCode = 6
+        versionName = "3.0.2"
     }
 
     signingConfigs {
@@ -94,6 +98,18 @@ val generateAppConfig = tasks.register("generateAppConfig") {
 
 android.sourceSets.getByName("main").java.srcDir(generatedConfigDir)
 tasks.named("preBuild").configure { dependsOn(generateAppConfig) }
+
+tasks.register("verifySupabaseConfig") {
+    doLast {
+        check(supabaseUrl.get().startsWith("https://") && supabaseUrl.get().length > "https://".length) {
+            "SUPABASE_URL não foi configurada como URL HTTPS válida"
+        }
+        check(supabaseAnonKey.get().isNotBlank()) {
+            "SUPABASE_ANON_KEY não foi configurada"
+        }
+        println("Supabase público validado: URL HTTPS e anon key presentes")
+    }
+}
 
 tasks.register("verifyFirebaseConfig") {
     doLast {

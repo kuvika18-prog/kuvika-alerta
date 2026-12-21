@@ -29,9 +29,9 @@ class MainActivity : ComponentActivity() {
     private var resumeTick by mutableIntStateOf(0)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        FirebaseBootstrap.initialize(this)
+        val startupConfigurationError = RuntimeConfiguration.validationMessage(FirebaseBootstrap.initialize(this))
         KuvikaNotificationChannels.ensure(this)
-        setContent { KuvikaAlertScreen(resumeTick) }
+        setContent { KuvikaAlertScreen(resumeTick, startupConfigurationError) }
     }
     override fun onResume() {
         super.onResume()
@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun KuvikaAlertScreen(resumeTick: Int) {
+private fun KuvikaAlertScreen(resumeTick: Int, startupConfigurationError: String?) {
     val context = LocalContext.current
     val secure = remember { SecureSession(context) }
     val scope = rememberCoroutineScope()
@@ -51,7 +51,7 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
     var password by remember { mutableStateOf("") }
     var loggedIn by remember { mutableStateOf(secure.accessToken() != null) }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf(startupConfigurationError.orEmpty()) }
     var showPermissionHelp by remember { mutableStateOf(false) }
     val listenerEnabled = remember(resumeTick) {
         val enabled = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
@@ -89,7 +89,7 @@ private fun KuvikaAlertScreen(resumeTick: Int) {
                                 busy = false
                             }
                         },
-                        enabled = !busy && email.isNotBlank() && password.isNotBlank(),
+                        enabled = startupConfigurationError == null && !busy && email.isNotBlank() && password.isNotBlank(),
                         modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Navy)
                     ) { Text(if (busy) "A entrar..." else "Entrar com a conta Kuvika") }
                 } else {
