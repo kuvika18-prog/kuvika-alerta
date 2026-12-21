@@ -1,5 +1,7 @@
 package ao.kuvika.alerta
 
+import ao.kuvika.alerta.BuildConfig
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context

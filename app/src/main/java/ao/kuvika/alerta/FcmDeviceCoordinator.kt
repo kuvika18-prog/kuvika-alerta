@@ -1,5 +1,7 @@
 package ao.kuvika.alerta
 
+import ao.kuvika.alerta.BuildConfig
+
 import android.content.Context
 import android.os.Build
 import com.google.firebase.messaging.FirebaseMessaging

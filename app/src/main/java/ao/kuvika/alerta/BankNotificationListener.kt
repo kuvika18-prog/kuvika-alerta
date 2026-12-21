@@ -1,5 +1,7 @@
 package ao.kuvika.alerta
 
+import ao.kuvika.alerta.BuildConfig
+
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.security.MessageDigest

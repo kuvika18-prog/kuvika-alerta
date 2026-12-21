@@ -1,5 +1,7 @@
 package ao.kuvika.alerta
 
+import ao.kuvika.alerta.BuildConfig
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
