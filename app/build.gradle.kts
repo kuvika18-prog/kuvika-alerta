@@ -12,12 +12,19 @@ val bankPackages = providers.gradleProperty("KUVIKA_ALLOWED_BANK_PACKAGES")
     .orElse("com.sibsint.mcxwallet")
 val firebaseAppId = providers.gradleProperty("FIREBASE_APP_ID")
     .orElse(providers.environmentVariable("FIREBASE_APP_ID")).orElse("")
-val firebaseApiKey = providers.gradleProperty("FIREBASE_API_KEY")
+val firebaseApiKeyInput = providers.gradleProperty("FIREBASE_API_KEY")
     .orElse(providers.environmentVariable("FIREBASE_API_KEY")).orElse("")
 val firebaseProjectId = providers.gradleProperty("FIREBASE_PROJECT_ID")
     .orElse(providers.environmentVariable("FIREBASE_PROJECT_ID")).orElse("")
 val firebaseSenderId = providers.gradleProperty("FIREBASE_MESSAGING_SENDER_ID")
     .orElse(providers.environmentVariable("FIREBASE_MESSAGING_SENDER_ID")).orElse("")
+val firebaseApiKey = firebaseApiKeyInput.map { input ->
+    val trimmed = input.trim()
+    if (trimmed.startsWith("{")) {
+        Regex("\\\"current_key\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
+            .find(trimmed)?.groupValues?.getOrNull(1).orEmpty()
+    } else trimmed
+}
 
 android {
     namespace = "ao.kuvika.alerta"
@@ -99,7 +106,7 @@ tasks.register("verifyFirebaseConfig") {
         check(firebaseSenderId.get() == "165475401219") {
             "FIREBASE_MESSAGING_SENDER_ID não corresponde ao projeto esperado"
         }
-        check(firebaseApiKey.get().isNotBlank()) { "FIREBASE_API_KEY não foi configurada" }
+        check(firebaseApiKey.get().isNotBlank()) { "FIREBASE_API_KEY não foi configurada ou não contém current_key válido" }
         check(android.defaultConfig.applicationId == "ao.kuvika.alerta") {
             "applicationId não corresponde ao package Firebase"
         }
